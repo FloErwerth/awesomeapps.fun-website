@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: default
 title: Impressum
 description: "Impressum von awesomeapps.fun, der Seite für die Apps von Florian Erwerth."
 permalink: /impressum/
