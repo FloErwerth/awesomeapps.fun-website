@@ -1,0 +1,40 @@
+{%- comment -%}
+  The layout of the home page, which is the About-me page. The old site with
+  every app is gone (30.11.2026); the apps now live at Nightshare.
+{%- endcomment -%}
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+    {% seo title=false %}
+    <meta name="theme-color" content="#1d1a2b" />
+    <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="48x48" />
+    <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}" />
+    <link rel="preload" href="{{ '/assets/fonts/big-shoulders-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="{{ '/assets/fonts/newsreader-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ site.time | date: '%s' }}" />
+  </head>
+  <body>
+    <header class="cells masthead">
+      <a class="cell masthead-home" href="{{ '/' | relative_url }}" aria-label="awesomeapps.fun, Startseite">
+        <span class="monogram" aria-hidden="true">aa</span>
+        <span class="masthead-name">awesomeapps.fun</span>
+      </a>
+      <nav class="cell masthead-nav" aria-label="Hauptmenü">
+        <a href="https://nightshare.awesomeapps.fun/">Apps</a>
+        <a href="{{ '/' | relative_url }}" aria-current="page">Über mich</a>
+      </nav>
+      <p class="cell masthead-note">Gebaut in München.</p>
+    </header>
+
+    <main>{{ content }}</main>
+
+    <footer class="cells colophon">
+      <a class="cell" href="{{ '/impressum/' | relative_url }}">Impressum</a>
+      <p class="cell colophon-note">Gemacht von <a href="{{ '/' | relative_url }}">{{ site.author }}</a></p>
+    </footer>
+  </body>
+</html>
