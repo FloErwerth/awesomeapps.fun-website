@@ -20,60 +20,48 @@ layout: null
       text-align: center;
     }
     [role="status"] { max-width: 24em; margin: 30vh auto 0; padding: 1.5rem; }
-    main:not([hidden]) {
-      display: flex;
-      flex-direction: column;
-      box-sizing: border-box;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: env(safe-area-inset-top) env(safe-area-inset-right)
-               env(safe-area-inset-bottom) env(safe-area-inset-left);
-      background: linear-gradient(#25162d 50%, #401c38 72%, #190e23);
+    main {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #backdrop {
+      transform: scale(1.15);
+      filter: blur(30px) brightness(.65);
     }
     #poster {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 78vh;
-      max-height: max(45dvh, 100dvh - 10rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+               env(safe-area-inset-bottom) env(safe-area-inset-left);
       object-fit: contain;
-      object-position: center top;
     }
-    section {
-      flex: 1;
-      display: grid;
-      align-content: center;
-      justify-items: center;
-      gap: .75rem;
-      padding: 1.25rem 1rem;
-      color: #fff3cc;
+    #poster.wide {
+      object-fit: cover;
+      object-position: 49% center;
     }
-    h1 {
-      margin: 0;
-      font: italic 900 clamp(1.35rem, 7.3vw, 2.6rem)/1.1 system-ui, sans-serif;
-      letter-spacing: -.045em;
-    }
-    span { color: #ff559e; white-space: nowrap; }
-    section p {
-      margin: 0;
-      color: #fff1ed;
-      font-size: clamp(.95rem, 4.5vw, 1.2rem);
-      text-wrap: balance;
+    @media (min-aspect-ratio: 11/5) {
+      #poster.wide { object-fit: contain; }
     }
   </style>
 </head>
 <body>
   <p role="status">Gutschein wird geladen …</p>
   <main hidden>
-    <img id="poster" alt="Gutschein für einen Tag im Personal Spa. Freie Datumswahl.">
-    <section>
-      <h1>Nur <span>wir zwei</span></h1>
-      <p>Du suchst den Tag aus.<br>Ich stelle den Champagner kalt.</p>
-    </section>
+    <img id="backdrop" alt="">
+    <img id="poster" alt="Gutschein f?r einen Tag im Personal Spa">
   </main>
   <noscript>Bitte aktiviere JavaScript, um den Gutschein zu öffnen.</noscript>
   <script>
     const statusText = document.querySelector('p');
+    const landscape = matchMedia('(min-aspect-ratio: 4/5)');
     async function showVoucher() {
       const code = location.hash.slice(1);
       const invalid = 'Bitte scanne den QR-Code erneut oder öffne den vollständigen Link.';
@@ -86,14 +74,24 @@ layout: null
         const raw = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
         const key = await crypto.subtle.importKey('raw',
           Uint8Array.from(raw, c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-        const response = await fetch('poster.bin?v=3');
+        const wide = landscape.matches;
+        const response = await fetch(wide ? 'panorama.bin' : 'poster.bin?v=3');
         if (!response.ok) throw new Error('Download failed');
         const data = new Uint8Array(await response.arrayBuffer());
         const png = await crypto.subtle.decrypt(
           { name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12));
         const poster = document.querySelector('#poster');
-        poster.src = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
-        await poster.decode();
+        const image = new Image();
+        image.src = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
+        await image.decode();
+        if (wide !== landscape.matches) {
+          URL.revokeObjectURL(image.src);
+          return;
+        }
+        if (poster.src) URL.revokeObjectURL(poster.src);
+        poster.classList.toggle('wide', wide);
+        poster.src = image.src;
+        document.querySelector('#backdrop').src = image.src;
         statusText.hidden = true;
         document.querySelector('main').hidden = false;
       } catch (error) {
@@ -102,6 +100,7 @@ layout: null
       }
     }
     window.addEventListener('hashchange', () => location.reload());
+    landscape.addEventListener('change', showVoucher);
     showVoucher();
   </script>
 </body>
