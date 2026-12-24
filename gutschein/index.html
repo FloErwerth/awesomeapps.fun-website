@@ -53,7 +53,7 @@ layout: null
     async function showVoucher() {
       const code = location.hash.slice(1);
       const invalid = 'Bitte scanne den QR-Code erneut oder öffne den vollständigen Link.';
-      if (!/^[\w-]{32}$/.test(code)) {
+      if (!/^[\w-]{43}$/.test(code)) {
         statusText.textContent = invalid;
         return;
       }
