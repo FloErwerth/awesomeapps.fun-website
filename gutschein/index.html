@@ -35,7 +35,7 @@ layout: null
       width: 100%;
       height: auto;
       max-height: 78vh;
-      max-height: max(45dvh, 100dvh - 9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      max-height: max(45dvh, 100dvh - 10rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       object-fit: contain;
       object-position: center top;
     }
@@ -56,12 +56,10 @@ layout: null
     span { color: #ff559e; white-space: nowrap; }
     section p {
       margin: 0;
-      display: flex;
-      align-items: center;
-      gap: .5rem;
-      font-weight: 500;
+      color: #fff1ed;
+      font-size: clamp(.95rem, 4.5vw, 1.2rem);
+      text-wrap: balance;
     }
-    svg { width: 1.2em; height: 1.2em; color: #ff86b4; }
   </style>
 </head>
 <body>
@@ -69,14 +67,8 @@ layout: null
   <main hidden>
     <img id="poster" alt="Gutschein für einen Tag im Personal Spa. Freie Datumswahl.">
     <section>
-      <h1>Ein Tag im <span>Personal Spa</span></h1>
-      <p>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <rect x="3" y="5" width="18" height="16" rx="3"/>
-          <path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/>
-        </svg>
-        Freie Datumswahl
-      </p>
+      <h1>Nur <span>wir zwei</span></h1>
+      <p>Du suchst den Tag aus.<br>Ich stelle den Champagner kalt.</p>
     </section>
   </main>
   <noscript>Bitte aktiviere JavaScript, um den Gutschein zu öffnen.</noscript>
@@ -94,7 +86,7 @@ layout: null
         const raw = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
         const key = await crypto.subtle.importKey('raw',
           Uint8Array.from(raw, c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-        const response = await fetch('poster.bin');
+        const response = await fetch('poster.bin?v=2');
         if (!response.ok) throw new Error('Download failed');
         const data = new Uint8Array(await response.arrayBuffer());
         const png = await crypto.subtle.decrypt(
