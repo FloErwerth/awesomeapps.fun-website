@@ -33,48 +33,19 @@ layout: null
       height: 100%;
       object-fit: cover;
     }
-    #backdrop {
-      transform: scale(1.15);
-      filter: blur(30px) brightness(.65);
-    }
-    button {
-      position: absolute;
-      inset: env(safe-area-inset-top) env(safe-area-inset-right)
-             env(safe-area-inset-bottom) env(safe-area-inset-left);
-      background: transparent;
-      padding: 0;
-      border: 0;
-      cursor: zoom-in;
-    }
-    #poster { object-fit: contain; }
-    button[aria-pressed="true"] { cursor: zoom-out; }
-    button[aria-pressed="true"] #poster {
-      height: min(100%, 120vw);
-      margin: auto;
-      object-fit: cover;
-      object-position: 49% center;
-    }
-    @media (min-aspect-ratio: 11/5) {
-      button { cursor: default; }
-      button[aria-pressed="true"] #poster { object-fit: contain; }
+    @media (max-aspect-ratio: 5/12), (min-aspect-ratio: 2/3) {
+      img { object-fit: contain; }
     }
   </style>
 </head>
 <body>
   <p role="status">Gutschein wird geladen …</p>
   <main hidden>
-    <img id="backdrop" alt="">
-    <button type="button" aria-label="Gutschein vergr&#246;&#223;ern" aria-pressed="false">
-      <img id="poster" alt="Gutschein f&#252;r einen Tag im Personal Spa">
-    </button>
+    <img id="poster" alt="Gutschein f&#252;r einen Tag im Personal Spa">
   </main>
   <noscript>Bitte aktiviere JavaScript, um den Gutschein zu öffnen.</noscript>
   <script>
     const statusText = document.querySelector('p');
-    const zoom = document.querySelector('button');
-    zoom.addEventListener('click', () => {
-      zoom.setAttribute('aria-pressed', zoom.getAttribute('aria-pressed') !== 'true');
-    });
     async function showVoucher() {
       const code = location.hash.slice(1);
       const invalid = 'Bitte scanne den QR-Code erneut oder öffne den vollständigen Link.';
@@ -87,7 +58,7 @@ layout: null
         const raw = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
         const key = await crypto.subtle.importKey('raw',
           Uint8Array.from(raw, c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-        const response = await fetch('panorama.bin');
+        const response = await fetch('portrait.bin');
         if (!response.ok) throw new Error('Download failed');
         const data = new Uint8Array(await response.arrayBuffer());
         const png = await crypto.subtle.decrypt(
@@ -95,7 +66,6 @@ layout: null
         const poster = document.querySelector('#poster');
         poster.src = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
         await poster.decode();
-        document.querySelector('#backdrop').src = poster.src;
         statusText.hidden = true;
         document.querySelector('main').hidden = false;
       } catch (error) {
