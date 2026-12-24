@@ -18,34 +18,66 @@ layout: null
       color: white;
       font: 1.1rem/1.5 system-ui, sans-serif;
       text-align: center;
-      display: grid;
-      place-items: center;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
     }
-    p { max-width: 24em; padding: 1.5rem; }
-    img { position: absolute; width: 100%; height: 100%; }
-    #backdrop {
-      object-fit: cover;
-      filter: blur(28px) brightness(.78);
-      transform: scale(1.2);
-    }
-    #poster {
+    [role="status"] { max-width: 24em; margin: 30vh auto 0; padding: 1.5rem; }
+    main:not([hidden]) {
+      display: flex;
+      flex-direction: column;
       box-sizing: border-box;
+      min-height: 100vh;
+      min-height: 100dvh;
       padding: env(safe-area-inset-top) env(safe-area-inset-right)
                env(safe-area-inset-bottom) env(safe-area-inset-left);
-      object-fit: contain;
+      background: linear-gradient(#25162d 50%, #401c38 72%, #190e23);
     }
-    main { position: relative; width: 100%; height: 100%; overflow: hidden; }
-    main img { inset: 0; }
+    #poster {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 78vh;
+      max-height: max(45dvh, 100dvh - 9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      object-fit: contain;
+      object-position: center top;
+    }
+    section {
+      flex: 1;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: .75rem;
+      padding: 1.25rem 1rem;
+      color: #fff3cc;
+    }
+    h1 {
+      margin: 0;
+      font: italic 900 clamp(1.6rem, 8vw, 2.6rem)/1.1 system-ui, sans-serif;
+      letter-spacing: -.045em;
+    }
+    span { color: #ff559e; }
+    section p {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-weight: 500;
+    }
+    svg { width: 1.2em; height: 1.2em; color: #ff86b4; }
   </style>
 </head>
 <body>
   <p role="status">Gutschein wird geladen …</p>
   <main hidden>
-    <img id="backdrop" alt="">
     <img id="poster" alt="Gutschein für einen Tag im MySpa. Freie Datumswahl.">
+    <section>
+      <h1>Ein Tag im <span>MySpa</span></h1>
+      <p>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="3" y="5" width="18" height="16" rx="3"/>
+          <path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/>
+        </svg>
+        Freie Datumswahl
+      </p>
+    </section>
   </main>
   <noscript>Bitte aktiviere JavaScript, um den Gutschein zu öffnen.</noscript>
   <script>
@@ -70,7 +102,6 @@ layout: null
         const poster = document.querySelector('#poster');
         poster.src = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
         await poster.decode();
-        document.querySelector('#backdrop').src = poster.src;
         statusText.hidden = true;
         document.querySelector('main').hidden = false;
       } catch (error) {
