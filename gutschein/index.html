@@ -86,7 +86,7 @@ layout: null
         const raw = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
         const key = await crypto.subtle.importKey('raw',
           Uint8Array.from(raw, c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-        const response = await fetch('poster.bin?v=2');
+        const response = await fetch('poster.bin?v=3');
         if (!response.ok) throw new Error('Download failed');
         const data = new Uint8Array(await response.arrayBuffer());
         const png = await crypto.subtle.decrypt(
